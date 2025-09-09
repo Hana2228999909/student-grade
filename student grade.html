@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Grades Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f8fc;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #0d6efd;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 2rem;
+    }
+    main {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .input-group {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    input, select {
+      padding: 10px;
+      flex: 1;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #0d6efd;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0b5ed7;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 2rem;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background: #0d6efd;
+      color: white;
+    }
+    .grade-A { color: green; font-weight: bold; }
+    .grade-B { color: blue; font-weight: bold; }
+    .grade-C { color: orange; font-weight: bold; }
+    .grade-D { color: red; font-weight: bold; }
+
+    .summary, .congrats {
+      margin-top: 2rem;
+      padding: 1rem;
+      border-left: 5px solid #0d6efd;
+      background: #eef6ff;
+      border-radius: 6px;
+    }
+
+    .congrats {
+      border: 2px dashed #0d6efd;
+      background: #e6f0ff;
+    }
+
+    @media(max-width: 600px) {
+      .input-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>Student Grades Calculator</header>
+
+<main>
+  <h2>Enter Student Information</h2>
+
+  <div id="student-inputs">
+    <div class="input-group student-row">
+      <input type="text" placeholder="Student Name" class="student-name" />
+      <select class="student-subject">
+        <option value="" disabled selected>Select Subject</option>
+        <option>Math</option>
+        <option>Somali</option>
+        <option>English</option>
+        <option>Tarbiyo</option>
+        <option>Technoliji</option>
+        <option>History</option>
+        <option>Geography</option>
+      </select>
+      <button type="button" class="remove-btn" style="background:#dc3545;">✖</button>
+    </div>
+  </div>
+
+  <button id="add-student"> Add Student</button>
+  <button id="calculate">Calculate Grades</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Subject</th>
+        <th>Grade</th>
+        <th>Percentage</th>
+      </tr>
+    </thead>
+    <tbody id="students-table-body"></tbody>
+  </table>
+
+  <div class="summary" id="summary-max-min"></div>
+  <div class="congrats" id="congrats-section"></div>
+
+</main>
+
+<script>
+  const addStudentBtn = document.getElementById('add-student');
+  const calculateBtn = document.getElementById('calculate');
+  const studentInputs = document.getElementById('student-inputs');
+  const studentsTableBody = document.getElementById('students-table-body');
+  const summaryMaxMin = document.getElementById('summary-max-min');
+  const congratsSection = document.getElementById('congrats-section');
+
+  function addStudentRow() {
+    const div = document.createElement('div');
+    div.classList.add('input-group', 'student-row');
+    div.innerHTML = `
+      <input type="text" placeholder="Student Name" class="student-name" />
+      <select class="student-subject">
+        <option value="" disabled selected>Select Subject</option>
+        <option>Math</option>
+        <option>Somali</option>
+        <option>English</option>
+        <option>Tarbiyo</option>
+        <option>Technoliji</option>
+        <option>History</option>
+        <option>Geography</option>
+      </select>
+      <button type="button" class="remove-btn" style="background:#dc3545;">✖</button>
+    `;
+    studentInputs.appendChild(div);
+
+    div.querySelector('.remove-btn').addEventListener('click', () => {
+      div.remove();
+    });
+  }
+
+  addStudentBtn.addEventListener('click', addStudentRow);
+
+  document.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.target.closest('.student-row').remove();
+    });
+  });
+
+  function calculateGrade(name, subject) {
+    const val = (name.length + subject.length) % 4;
+    switch(val) {
+      case 0: return 'A';
+      case 1: return 'B';
+      case 2: return 'C';
+      default: return 'D';
+    }
+  }
+
+  calculateBtn.addEventListener('click', () => {
+    const rows = document.querySelectorAll('.student-row');
+    const students = [];
+
+    for (let row of rows) {
+      const name = row.querySelector('.student-name').value.trim();
+      const subject = row.querySelector('.student-subject').value;
+
+      if (!name) {
+        alert('Fadlan gali magaca ardayga');
+        return;
+      }
+      if (!subject) {
+        alert('Fadlan dooro subject');
+        return;
+      }
+
+      const grade = calculateGrade(name, subject);
+      students.push({ name, subject, grade });
+    }
+
+    if (students.length === 0) return;
+
+    studentsTableBody.innerHTML = '';
+    summaryMaxMin.innerHTML = '';
+    congratsSection.innerHTML = '';
+
+    const percentage = (100 / students.length).toFixed(2);
+
+    students.forEach(s => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${s.name}</td>
+        <td>${s.subject}</td>
+        <td class="grade-${s.grade}">${s.grade}</td>
+        <td>${percentage}%</td>
+      `;
+      studentsTableBody.appendChild(tr);
+    });
+
+    const gradeRank = { A: 1, B: 2, C: 3, D: 4 };
+
+    //  SORT GRADE A FIRST
+    students.sort((a, b) => gradeRank[a.grade] - gradeRank[b.grade]);
+
+    const first = students[0];
+    const second = students.length > 1 ? students[1] : null;
+
+    summaryMaxMin.innerHTML = `
+      <p><strong>Highest Grade:</strong> ${first.name} (${first.subject}) - Grade ${first.grade}</p>
+      <p><strong>Lowest Grade:</strong> ${students[students.length - 1].name} (${students[students.length - 1].subject}) - Grade ${students[students.length - 1].grade}</p>
+    `;
+
+    congratsSection.innerHTML = `
+      <h3> Hambalyo Ardayga Ugu Fiican!</h3>
+      <p><strong>${first.name}</strong> ayaa galay kaalinta 1aad isagoo helay Grade <span class="grade-${first.grade}">${first.grade}</span>.</p>
+      <p>Waxaan kuu rajaynaynaa guul joogta ah!</p>
+
+      ${second ? `
+        <hr>
+        <h3> Kaalinta 2aad</h3>
+        <p><strong>${second.name}</strong> ayaa galay kaalinta 2aad isagoo helay Grade <span class="grade-${second.grade}">${second.grade}</span>.</p>
+        <p>Hambalyo! Sii wad dadaalka!</p>
+      ` : ''}
+    `;
+  });
+</script>
+
+</body>
+</html>
